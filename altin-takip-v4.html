@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Altın Takip</title>
+  <meta name="theme-color" content="#2c3e50">
+  <style>
+    :root {
+      --navy: #2c3e50;
+      --navy-dark: #1f2d3b;
+      --turquoise: #1abc9c;
+      --turquoise-dark: #16a085;
+      --yellow: #f1c40f;
+      --emerald: #2ecc71;
+      --emerald-dark: #27ae60;
+      --red: #e74c3c;
+      --bg: #ecf0f1;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --muted: #7f8c8d;
+      --border: #bdc3c7;
+      --grid-line: #d5dbdb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 20px 16px 24px;
+      border-bottom: 4px solid var(--yellow);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gold-dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      background: var(--yellow);
+      border-radius: 50%;
+    }
+
+    .status-badge {
+      font-size: 0.85rem;
+      background: var(--navy-dark);
+      padding: 6px 12px;
+      border-radius: 6px;
+      color: #ecf0f1;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      color: var(--text);
+      padding: 18px 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.06);
+      border-top: 4px solid var(--navy);
+    }
+
+    .summary-card.current { border-top-color: var(--yellow); }
+    .summary-card.profit { border-top-color: var(--emerald); }
+    .summary-card.loss { border-top-color: var(--red); }
+
+    .summary-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .summary-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-sub {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .text-profit { color: #1e8449; }
+    .text-loss { color: #c0392b; }
+
+    main {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.05);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--bg);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .btn-primary { background: var(--turquoise); color: #fff; }
+    .btn-primary:hover { background: var(--turquoise-dark); }
+    .btn-excel { background: var(--emerald-dark); color: #fff; }
+    .btn-excel:hover { background: #1e8449; }
+    .btn-csv { background: #2980b9; color: #fff; }
+    .btn-csv:hover { background: #1f618d; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-yellow { background: var(--yellow); color: var(--navy); }
+    .btn-danger { background: var(--red); color: #fff; padding: 5px 10px; font-size: 0.8rem; }
+    .btn-light { background: var(--bg); color: var(--navy); }
+
+    .rates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .rate-box {
+      background: #f8f9fa;
+      border: 2px solid var(--grid-line);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .rate-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .rate-box input {
+      width: 100%;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      border: none;
+      background: transparent;
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .rate-box:focus-within {
+      border-color: var(--turquoise);
+      background: #fff;
+    }
+
+    .paste-area {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 2px dashed var(--grid-line);
+      display: none;
+    }
+
+    .paste-area.open { display: block; }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      border: 2px solid var(--grid-line);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      resize: vertical;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--grid-line);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--turquoise);
+    }
+
+    /* Excel Tarzı Tablo */
+    .excel-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table.excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 0.9rem;
+    }
+
+    table.excel-table th,
+    table.excel-table td {
+      border: 1px solid var(--grid-line);
+      padding: 9px 10px;
+      text-align: left;
+    }
+
+    table.excel-table thead th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    table.excel-table tbody tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    table.excel-table tbody tr:hover {
+      background: #eef9f6;
+    }
+
+    table.excel-table tfoot td {
+      background: #ecf0f1;
+      font-weight: 800;
+      border-top: 2px solid var(--navy);
+      color: var(--navy);
+    }
+
+    .col-idx {
+      background: #ecf0f1;
+      color: var(--muted);
+      text-align: center !important;
+      width: 42px;
+      font-weight: 700;
+    }
+
+    .num {
+      text-align: right !important;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .cell-profit {
+      background: #d4efdf !important;
+      color: #1e8449;
+      font-weight: 700;
+    }
+
+    .cell-loss {
+      background: #fadbd8 !important;
+      color: #922b21;
+      font-weight: 700;
+    }
+
+    .chart-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 110px;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.86rem;
+    }
+
+    .bar-label {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      background: var(--bg);
+      height: 22px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.profit { background: var(--emerald); }
+    .bar-fill.loss { background: var(--red); }
+
+    .bar-val {
+      text-align: right;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-weight: 600;
+    }
+
+    .app-footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5rem; }
+      .summary-value { font-size: 1.45rem; }
+      .bar-row { grid-template-columns: 105px 1fr 90px; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-top">
+      <h1><span class="gold-dot"></span> Altın Takip</h1>
+      <div class="status-badge" id="rateStatus">Kurlar hazır</div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Toplam Maliyet</div>
+        <div class="summary-value" id="totalCost">0,00 ₺</div>
+      </div>
+      <div class="summary-card current">
+        <div class="summary-label">Güncel Değer</div>
+        <div class="summary-value" id="totalCurrent">0,00 ₺</div>
+      </div>
+      <div class="summary-card profit" id="plCard">
+        <div class="summary-label">Toplam Kâr / Zarar</div>
+        <div class="summary-value" id="totalPL">0,00 ₺</div>
+        <div class="summary-sub" id="totalPLPct">%0,00</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Güncel Kurlar -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">Güncel Satış Kurları (Elle Düzenlenebilir)</div>
+      <div class="btn-group">
+        <button class="btn-primary" id="btnFetchRates" onclick="fetchRates()">Kurları Güncelle</button>
+        <button class="btn-yellow" onclick="togglePasteBox()">Kopyala-Yapıştır ile Al</button>
+      </div>
+    </div>
+
+    <div class="rates-grid">
+      <div class="rate-box">
+        <label for="rate-ceyrek">Çeyrek Altın (₺)</label>
+        <input type="number" step="0.01" id="rate-ceyrek" oninput="onRateInput('ceyrek', this.value)">
+      </div>
+      <div class="rate-box">
+        <label for="rate-yarim">Yarım Altın (₺)</label>
+        <input type="number" step="0.01" id="rate-yarim" oninput="onRateInput('yarim', this.value)">
+      </div>
+      <div class="rate-box">
+        <label for="rate-tam">Tam Altın (₺)</label>
+        <input type="number" step="0.01" id="rate-tam" oninput="onRateInput('tam', this.value)">
+      </div>
+      <div class="rate-box">
+        <label for="rate-ata">Ata Altın (₺)</label>
+        <input type="number" step="0.01" id="rate-ata" oninput="onRateInput('ata', this.value)">
+      </div>
+      <div class="rate-box">
+        <label for="rate-gram24">24 Ayar Gram (₺)</label>
+        <input type="number" step="0.01" id="rate-gram24" oninput="onRateInput('gram24', this.value)">
+      </div>
+      <div class="rate-box">
+        <label for="rate-gram22">22 Ayar Bilezik (₺)</label>
+        <input type="number" step="0.01" id="rate-gram22" oninput="onRateInput('gram22', this.value)">
+      </div>
+    </div>
+
+    <div class="paste-area" id="pasteArea">
+      <textarea id="pasteInput" placeholder="Herhangi bir finans sitesinden altın tablosunu kopyalayıp buraya yapıştırın..."></textarea>
+      <div class="btn-group">
+        <button class="btn-navy" onclick="parsePastedRates()">Fiyatları Ayıkla ve Uygula</button>
+        <button class="btn-light" onclick="togglePasteBox()">Kapat</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Altın Ekleme -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">Yeni Altın Kaydı Ekle</div>
+    </div>
+    <form id="addForm" class="form-grid" onsubmit="addRecord(event)">
+      <div class="field">
+        <label for="goldType">Tür</label>
+        <select id="goldType" required>
+          <option value="ceyrek">Çeyrek Altın</option>
+          <option value="yarim">Yarım Altın</option>
+          <option value="tam">Tam Altın</option>
+          <option value="ata">Ata Altın</option>
+          <option value="gram24">24 Ayar Gram</option>
+          <option value="gram22">22 Ayar Bilezik (Gram)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="goldDate">Alındığı Gün</label>
+        <input type="date" id="goldDate" required>
+      </div>
+      <div class="field">
+        <label for="goldQty">Adet / Gram</label>
+        <input type="number" id="goldQty" step="0.01" min="0.01" placeholder="Örn: 2" required>
+      </div>
+      <div class="field">
+        <label for="goldBuyPrice">Birim Alış Fiyatı (₺)</label>
+        <input type="number" id="goldBuyPrice" step="0.01" min="0.01" placeholder="Örn: 5100" required>
+      </div>
+      <div class="field">
+        <button type="submit" class="btn-primary" style="width:100%;">Ekle</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Kâr / Zarar Grafiği -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">Kayıt Başına Kâr / Zarar Grafiği</div>
+    </div>
+    <div id="chartContainer" class="chart-box">
+      <div class="empty-msg">Henüz kayıt yok.</div>
+    </div>
+  </section>
+
+  <!-- Excel Tarzı Liste -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">Altın Kayıtlarım (Excel Tablosu)</div>
+      <div class="btn-group">
+        <button class="btn-excel" onclick="exportRealXLSX()">Excel (.xlsx) İndir</button>
+        <button class="btn-csv" onclick="exportExcelCSV()">Excel (CSV) İndir</button>
+        <button class="btn-light" onclick="copyTableForExcel()">Tabloyu Kopyala</button>
+        <button class="btn-navy" onclick="exportJSON()">JSON Yedek İndir</button>
+        <label class="btn btn-light" style="cursor:pointer;">
+          JSON Yükle
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJSON(event)">
+        </label>
+      </div>
+    </div>
+    <div class="excel-wrap">
+      <table class="excel-table" id="goldTable">
+        <thead>
+          <tr>
+            <th class="col-idx">#</th>
+            <th>Tarih</th>
+            <th>Altın Türü</th>
+            <th class="num">Miktar</th>
+            <th class="num">Birim Alış</th>
+            <th class="num">Toplam Maliyet</th>
+            <th class="num">Güncel Değer</th>
+            <th class="num">Kâr / Zarar</th>
+            <th class="num">Oran (%)</th>
+            <th style="text-align:center;">İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+        <tfoot id="recordsFoot"></tfoot>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  Altın Takip v3.0 &middot; Gerçek .xlsx (Excel 2007/2013/365) · Veriler cihazınızda (localStorage) saklanır.
+</footer>
+
+<script>
+  const TYPE_LABELS = {
+    ceyrek: "Çeyrek Altın",
+    yarim: "Yarım Altın",
+    tam: "Tam Altın",
+    ata: "Ata Altın",
+    gram24: "24 Ayar Gram",
+    gram22: "22 Ayar Bilezik"
+  };
+
+  const DEFAULT_RATES = {
+    ceyrek: 5200,
+    yarim: 10400,
+    tam: 20800,
+    ata: 21400,
+    gram24: 3200,
+    gram22: 2950
+  };
+
+  const STORAGE_KEYS = {
+    records: "altin_takip_records_v1",
+    rates: "altin_takip_rates_v1",
+    meta: "altin_takip_meta_v1"
+  };
+
+  let records = [];
+  let rates = { ...DEFAULT_RATES };
+
+  function loadState() {
+    try {
+      const savedRec = JSON.parse(localStorage.getItem(STORAGE_KEYS.records));
+      if (Array.isArray(savedRec)) records = savedRec;
+      const savedRates = JSON.parse(localStorage.getItem(STORAGE_KEYS.rates));
+      if (savedRates && typeof savedRates === "object") {
+        rates = { ...DEFAULT_RATES, ...savedRates };
+      }
+      const meta = localStorage.getItem(STORAGE_KEYS.meta);
+      if (meta) setStatus(meta);
+    } catch (e) {
+      console.warn("Veri okunamadı:", e);
+    }
+
+    document.getElementById("goldDate").value = new Date().toISOString().split("T")[0];
+    syncRateInputs();
+    renderAll();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records));
+    localStorage.setItem(STORAGE_KEYS.rates, JSON.stringify(rates));
+  }
+
+  function setStatus(text) {
+    document.getElementById("rateStatus").textContent = text;
+    localStorage.setItem(STORAGE_KEYS.meta, text);
+  }
+
+  function syncRateInputs() {
+    Object.keys(DEFAULT_RATES).forEach(k => {
+      const el = document.getElementById("rate-" + k);
+      if (el) el.value = rates[k] ?? "";
+    });
+  }
+
+  function onRateInput(key, val) {
+    const n = parseFloat(val);
+    if (!isNaN(n) && n >= 0) {
+      rates[key] = n;
+      saveState();
+      setStatus("Elle güncellendi (" + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + ")");
+      renderAll();
+    }
+  }
+
+  function fmtTL(num) {
+    return Number(num || 0).toLocaleString("tr-TR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) + " ₺";
+  }
+
+  function fmtNumTR(num) {
+    return Number(num || 0).toFixed(2).replace(".", ",");
+  }
+
+  function addRecord(e) {
+    e.preventDefault();
+    const type = document.getElementById("goldType").value;
+    const date = document.getElementById("goldDate").value;
+    const qty = parseFloat(document.getElementById("goldQty").value);
+    const buyPrice = parseFloat(document.getElementById("goldBuyPrice").value);
+    if (!type || !date || isNaN(qty) || qty <= 0 || isNaN(buyPrice) || buyPrice <= 0) return;
+
+    records.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      type,
+      date,
+      qty,
+      buyPrice
+    });
+
+    saveState();
+    document.getElementById("goldQty").value = "";
+    document.getElementById("goldBuyPrice").value = "";
+    renderAll();
+  }
+
+  function deleteRecord(id) {
+    if (!confirm("Bu kaydı silmek istiyor musun?")) return;
+    records = records.filter(r => r.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderAll() {
+    let totalCost = 0;
+    let totalCurrent = 0;
+
+    const tbody = document.getElementById("recordsBody");
+    const tfoot = document.getElementById("recordsFoot");
+    const chartBox = document.getElementById("chartContainer");
+    tbody.innerHTML = "";
+    tfoot.innerHTML = "";
+    chartBox.innerHTML = "";
+
+    const computed = records.map(r => {
+      const cost = r.qty * r.buyPrice;
+      const currentUnit = Number(rates[r.type] || 0);
+      const current = r.qty * currentUnit;
+      const pl = current - cost;
+      const pct = cost > 0 ? (pl / cost) * 100 : 0;
+      totalCost += cost;
+      totalCurrent += current;
+      return { ...r, cost, current, pl, pct };
+    });
+
+    const totalPL = totalCurrent - totalCost;
+    const totalPct = totalCost > 0 ? (totalPL / totalCost) * 100 : 0;
+
+    document.getElementById("totalCost").textContent = fmtTL(totalCost);
+    document.getElementById("totalCurrent").textContent = fmtTL(totalCurrent);
+    document.getElementById("totalPL").textContent = (totalPL >= 0 ? "+" : "") + fmtTL(totalPL);
+    document.getElementById("totalPLPct").textContent = (totalPct >= 0 ? "+%" : "%") + totalPct.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const plCard = document.getElementById("plCard");
+    plCard.classList.remove("profit", "loss");
+    plCard.classList.add(totalPL >= 0 ? "profit" : "loss");
+    document.getElementById("totalPL").className = "summary-value " + (totalPL >= 0 ? "text-profit" : "text-loss");
+    document.getElementById("totalPLPct").className = "summary-sub " + (totalPL >= 0 ? "text-profit" : "text-loss");
+
+    if (computed.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="empty-msg">Henüz altın kaydı eklenmedi.</td></tr>`;
+      chartBox.innerHTML = `<div class="empty-msg">Grafik için en az bir kayıt ekleyin.</div>`;
+      return;
+    }
+
+    const maxAbsPL = Math.max(...computed.map(c => Math.abs(c.pl)), 1);
+
+    computed.forEach((c, idx) => {
+      const tr = document.createElement("tr");
+      const plCellClass = c.pl >= 0 ? "cell-profit" : "cell-loss";
+      const pctStr = (c.pct >= 0 ? "+%" : "%") + c.pct.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      tr.innerHTML = `
+        <td class="col-idx">${idx + 1}</td>
+        <td>${c.date}</td>
+        <td><strong>${TYPE_LABELS[c.type] || c.type}</strong></td>
+        <td class="num">${c.qty.toLocaleString("tr-TR")}</td>
+        <td class="num">${fmtTL(c.buyPrice)}</td>
+        <td class="num">${fmtTL(c.cost)}</td>
+        <td class="num">${fmtTL(c.current)}</td>
+        <td class="num ${plCellClass}">${c.pl >= 0 ? "+" : ""}${fmtTL(c.pl)}</td>
+        <td class="num ${plCellClass}">${pctStr}</td>
+        <td style="text-align:center;"><button class="btn-danger" onclick="deleteRecord('${c.id}')">Sil</button></td>
+      `;
+      tbody.appendChild(tr);
+
+      const widthPct = Math.max(4, Math.round((Math.abs(c.pl) / maxAbsPL) * 100));
+      const row = document.createElement("div");
+      row.className = "bar-row";
+      row.innerHTML = `
+        <div class="bar-label" title="${TYPE_LABELS[c.type]} (${c.date})">${TYPE_LABELS[c.type]} · ${c.qty}</div>
+        <div class="bar-track">
+          <div class="bar-fill ${c.pl >= 0 ? "profit" : "loss"}" style="width:${widthPct}%"></div>
+        </div>
+        <div class="bar-val ${c.pl >= 0 ? "text-profit" : "text-loss"}">${c.pl >= 0 ? "+" : ""}${Math.round(c.pl).toLocaleString("tr-TR")} ₺</div>
+      `;
+      chartBox.appendChild(row);
+    });
+
+    const totalPctStr = (totalPct >= 0 ? "+%" : "%") + totalPct.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    tfoot.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align:right;">GENEL TOPLAM</td>
+        <td class="num">${fmtTL(totalCost)}</td>
+        <td class="num">${fmtTL(totalCurrent)}</td>
+        <td class="num ${totalPL >= 0 ? "cell-profit" : "cell-loss"}">${totalPL >= 0 ? "+" : ""}${fmtTL(totalPL)}</td>
+        <td class="num ${totalPL >= 0 ? "cell-profit" : "cell-loss"}">${totalPctStr}</td>
+        <td></td>
+      </tr>
+    `;
+  }
+
+  // Güvenli indirme yardımcısı (mobil/tablet/WebView uyumlu)
+  function triggerDownload(content, filename, mimeType) {
+    try {
+      const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+      return true;
+    } catch (e) {
+      console.error("İndirme hatası:", e);
+      return false;
+    }
+  }
+
+  // --- Harici Kütüphanesiz Gerçek .XLSX (OOXML / Excel 2007-2013-365) Üretici ---
+  function crc32(bytes) {
+    let table = crc32.table;
+    if (!table) {
+      table = crc32.table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        table[i] = c >>> 0;
+      }
+    }
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) crc = table[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function makeZip(files) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+
+    for (const f of files) {
+      const nameBytes = enc.encode(f.name);
+      const dataBytes = typeof f.content === "string" ? enc.encode(f.content) : f.content;
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lhv = new DataView(lh.buffer);
+      lhv.setUint32(0, 0x04034b50, true);
+      lhv.setUint16(4, 20, true);
+      lhv.setUint16(6, 0x0800, true); // UTF-8
+      lhv.setUint16(8, 0, true); // Stored (sıkıştırmasız, tüm Excel sürümlerinde geçerli)
+      lhv.setUint16(10, 0, true);
+      lhv.setUint16(12, 0x5421, true);
+      lhv.setUint32(14, crc, true);
+      lhv.setUint32(18, size, true);
+      lhv.setUint32(22, size, true);
+      lhv.setUint16(26, nameBytes.length, true);
+      lhv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+
+      parts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const chv = new DataView(ch.buffer);
+      chv.setUint32(0, 0x02014b50, true);
+      chv.setUint16(4, 20, true);
+      chv.setUint16(6, 20, true);
+      chv.setUint16(8, 0x0800, true);
+      chv.setUint16(10, 0, true);
+      chv.setUint16(12, 0, true);
+      chv.setUint16(14, 0x5421, true);
+      chv.setUint32(16, crc, true);
+      chv.setUint32(20, size, true);
+      chv.setUint32(24, size, true);
+      chv.setUint16(28, nameBytes.length, true);
+      chv.setUint16(30, 0, true);
+      chv.setUint16(32, 0, true);
+      chv.setUint16(34, 0, true);
+      chv.setUint16(36, 0, true);
+      chv.setUint32(38, 0, true);
+      chv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      central.push(ch);
+
+      offset += lh.length + dataBytes.length;
+    }
+
+    const centralSize = central.reduce((s, b) => s + b.length, 0);
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...parts, ...central, end], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+  }
+
+  function xmlEsc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function exportRealXLSX() {
+    if (records.length === 0) {
+      alert("Dışa aktarılacak kayıt yok.");
+      return;
+    }
+
+    let totalCost = 0;
+    let totalCurrent = 0;
+
+    // Style indexleri: 0=default, 1=header(lacivert), 2=normal border, 3=sayı #,##0.00, 4=kâr(yeşil), 5=zarar(kırmızı), 6=yüzde kâr, 7=yüzde zarar, 8=toplam etiket, 9=toplam sayı
+    const inlineStr = (ref, val, s) => `<c r="${ref}" t="inlineStr" s="${s}"><is><t>${xmlEsc(val)}</t></is></c>`;
+    const numCell = (ref, val, s) => `<c r="${ref}" s="${s}"><v>${val}</v></c>`;
+
+    let rowsXml = `<row r="1" ht="24" customHeight="1">` +
+      inlineStr("A1", "#", 1) +
+      inlineStr("B1", "Tarih", 1) +
+      inlineStr("C1", "Altın Türü", 1) +
+      inlineStr("D1", "Miktar", 1) +
+      inlineStr("E1", "Birim Alış (TL)", 1) +
+      inlineStr("F1", "Toplam Maliyet (TL)", 1) +
+      inlineStr("G1", "Güncel Değer (TL)", 1) +
+      inlineStr("H1", "Kâr / Zarar (TL)", 1) +
+      inlineStr("I1", "Oran (%)", 1) +
+      `</row>`;
+
+    records.forEach((r, idx) => {
+      const rowNum = idx + 2;
+      const cost = r.qty * r.buyPrice;
+      const currentUnit = Number(rates[r.type] || 0);
+      const current = r.qty * currentUnit;
+      const pl = current - cost;
+      const pct = cost > 0 ? (pl / cost) : 0;
+      totalCost += cost;
+      totalCurrent += current;
+      const plStyle = pl >= 0 ? 4 : 5;
+      const pctStyle = pl >= 0 ? 6 : 7;
+
+      rowsXml += `<row r="${rowNum}">` +
+        numCell(`A${rowNum}`, idx + 1, 2) +
+        inlineStr(`B${rowNum}`, r.date, 2) +
+        inlineStr(`C${rowNum}`, TYPE_LABELS[r.type] || r.type, 2) +
+        numCell(`D${rowNum}`, r.qty, 3) +
+        numCell(`E${rowNum}`, r.buyPrice, 3) +
+        `<c r="F${rowNum}" s="3"><f>D${rowNum}*E${rowNum}</f><v>${cost.toFixed(2)}</v></c>` +
+        numCell(`G${rowNum}`, current.toFixed(2), 3) +
+        `<c r="H${rowNum}" s="${plStyle}"><f>G${rowNum}-F${rowNum}</f><v>${pl.toFixed(2)}</v></c>` +
+        `<c r="I${rowNum}" s="${pctStyle}"><f>IF(F${rowNum}>0,H${rowNum}/F${rowNum},0)</f><v>${pct.toFixed(6)}</v></c>` +
+        `</row>`;
+    });
+
+    const lastDataRow = records.length + 1;
+    const totRow = lastDataRow + 1;
+    const totalPL = totalCurrent - totalCost;
+    const totalPct = totalCost > 0 ? (totalPL / totalCost) : 0;
+    const tPlStyle = totalPL >= 0 ? 4 : 5;
+    const tPctStyle = totalPL >= 0 ? 6 : 7;
+
+    rowsXml += `<row r="${totRow}" ht="22" customHeight="1">` +
+      inlineStr(`A${totRow}`, "", 8) +
+      inlineStr(`B${totRow}`, "", 8) +
+      inlineStr(`C${totRow}`, "GENEL TOPLAM", 8) +
+      inlineStr(`D${totRow}`, "", 8) +
+      inlineStr(`E${totRow}`, "", 8) +
+      `<c r="F${totRow}" s="9"><f>SUM(F2:F${lastDataRow})</f><v>${totalCost.toFixed(2)}</v></c>` +
+      `<c r="G${totRow}" s="9"><f>SUM(G2:G${lastDataRow})</f><v>${totalCurrent.toFixed(2)}</v></c>` +
+      `<c r="H${totRow}" s="${tPlStyle}"><f>SUM(H2:H${lastDataRow})</f><v>${totalPL.toFixed(2)}</v></c>` +
+      `<c r="I${totRow}" s="${tPctStyle}"><f>IF(F${totRow}>0,H${totRow}/F${totRow},0)</f><v>${totalPct.toFixed(6)}</v></c>` +
+      `</row>`;
+
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+    const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+          xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Altın Takip" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`;
+
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="2">
+    <numFmt numFmtId="164" formatCode="#,##0.00"/>
+    <numFmt numFmtId="165" formatCode="+0.00%;-0.00%;0.00%"/>
+  </numFmts>
+  <fonts count="4">
+    <font><sz val="11"/><name val="Calibri"/><color rgb="FF2C3E50"/></font>
+    <font><b/><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>
+    <font><b/><sz val="11"/><name val="Calibri"/><color rgb="FF1E8449"/></font>
+    <font><b/><sz val="11"/><name val="Calibri"/><color rgb="FF922B21"/></font>
+  </fonts>
+  <fills count="6">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF2C3E50"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFD4EFDF"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFADBD8"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFECF0F1"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFBDC3C7"/></left>
+      <right style="thin"><color rgb="FFBDC3C7"/></right>
+      <top style="thin"><color rgb="FFBDC3C7"/></top>
+      <bottom style="thin"><color rgb="FFBDC3C7"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="10">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="2" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="3" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="2" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="3" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+    const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="6" customWidth="1"/>
+    <col min="2" max="2" width="14" customWidth="1"/>
+    <col min="3" max="3" width="20" customWidth="1"/>
+    <col min="4" max="4" width="12" customWidth="1"/>
+    <col min="5" max="5" width="18" customWidth="1"/>
+    <col min="6" max="6" width="20" customWidth="1"/>
+    <col min="7" max="7" width="20" customWidth="1"/>
+    <col min="8" max="8" width="18" customWidth="1"/>
+    <col min="9" max="9" width="14" customWidth="1"/>
+  </cols>
+  <sheetData>${rowsXml}</sheetData>
+</worksheet>`;
+
+    const xlsxBlob = makeZip([
+      { name: "[Content_Types].xml", content: contentTypes },
+      { name: "_rels/.rels", content: rels },
+      { name: "xl/workbook.xml", content: workbook },
+      { name: "xl/_rels/workbook.xml.rels", content: wbRels },
+      { name: "xl/styles.xml", content: styles },
+      { name: "xl/worksheets/sheet1.xml", content: sheet1 }
+    ]);
+
+    const filename = "altin-takip-" + new Date().toISOString().split("T")[0] + ".xlsx";
+    triggerDownload(xlsxBlob, filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    setStatus("Excel (.xlsx) indirildi");
+  }
+
+  // Türkçe Excel uyumlu CSV (noktalı virgül ayraçlı + UTF-8 BOM)
+  function exportExcelCSV() {
+    if (records.length === 0) {
+      alert("Dışa aktarılacak kayıt yok.");
+      return;
+    }
+    let totalCost = 0;
+    let totalCurrent = 0;
+    const lines = [
+      ["#", "Tarih", "Altın Türü", "Miktar", "Birim Alış (TL)", "Toplam Maliyet (TL)", "Güncel Değer (TL)", "Kâr / Zarar (TL)", "Oran (%)"].join(";")
+    ];
+
+    records.forEach((r, idx) => {
+      const cost = r.qty * r.buyPrice;
+      const currentUnit = Number(rates[r.type] || 0);
+      const current = r.qty * currentUnit;
+      const pl = current - cost;
+      const pct = cost > 0 ? (pl / cost) * 100 : 0;
+      totalCost += cost;
+      totalCurrent += current;
+
+      lines.push([
+        idx + 1,
+        r.date,
+        TYPE_LABELS[r.type] || r.type,
+        fmtNumTR(r.qty),
+        fmtNumTR(r.buyPrice),
+        fmtNumTR(cost),
+        fmtNumTR(current),
+        fmtNumTR(pl),
+        fmtNumTR(pct) + "%"
+      ].join(";"));
+    });
+
+    const totalPL = totalCurrent - totalCost;
+    const totalPct = totalCost > 0 ? (totalPL / totalCost) * 100 : 0;
+    lines.push([
+      "", "", "GENEL TOPLAM", "", "",
+      fmtNumTR(totalCost), fmtNumTR(totalCurrent), fmtNumTR(totalPL), fmtNumTR(totalPct) + "%"
+    ].join(";"));
+
+    const csvContent = "\ufeff" + lines.join("\r\n");
+    const filename = "altin-takip-" + new Date().toISOString().split("T")[0] + ".csv";
+    triggerDownload(csvContent, filename, "text/csv;charset=utf-8;");
+    setStatus("Excel (CSV) indirildi");
+  }
+
+  // Tek tıkla Excel'e yapıştırmak için panoya kopyalama (TSV)
+  function copyTableForExcel() {
+    if (records.length === 0) {
+      alert("Kopyalanacak kayıt yok.");
+      return;
+    }
+    const lines = [
+      ["#", "Tarih", "Altın Türü", "Miktar", "Birim Alış", "Toplam Maliyet", "Güncel Değer", "Kâr / Zarar", "Oran (%)"].join("\t")
+    ];
+    records.forEach((r, idx) => {
+      const cost = r.qty * r.buyPrice;
+      const current = r.qty * Number(rates[r.type] || 0);
+      const pl = current - cost;
+      const pct = cost > 0 ? (pl / cost) * 100 : 0;
+      lines.push([
+        idx + 1, r.date, TYPE_LABELS[r.type] || r.type,
+        fmtNumTR(r.qty), fmtNumTR(r.buyPrice), fmtNumTR(cost),
+        fmtNumTR(current), fmtNumTR(pl), fmtNumTR(pct) + "%"
+      ].join("\t"));
+    });
+    const text = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        setStatus("Tablo panoya kopyalandı");
+        alert("Tablo kopyalandı! Excel veya LibreOffice Calc'a yapıştırabilirsiniz.");
+      }).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    alert("Tablo kopyalandı! Excel veya LibreOffice Calc'a yapıştırabilirsiniz.");
+  }
+
+  function parseNumberTR(v) {
+    if (typeof v === "number") return v;
+    if (!v) return null;
+    let s = String(v).trim().replace(/[^0-9.,]/g, "");
+    if (!s) return null;
+    if (s.includes(",") && s.includes(".")) {
+      s = s.replace(/\./g, "").replace(",", ".");
+    } else if (s.includes(",")) {
+      s = s.replace(",", ".");
+    }
+    const n = parseFloat(s);
+    return isNaN(n) || n <= 0 ? null : n;
+  }
+
+  function extractFromApiJson(json) {
+    const obj = json.data || json;
+    const pick = (keys) => {
+      for (const k of keys) {
+        const item = obj[k];
+        if (!item) continue;
+        const val = item.Selling ?? item["Satış"] ?? item.satis ?? item.selling ?? item.satis_fiyati;
+        const n = parseNumberTR(val);
+        if (n) return n;
+      }
+      return null;
+    };
+    return {
+      gram24: pick(["GRA", "gram-altin", "GA"]),
+      gram22: pick(["22-ayar-bilezik", "YIA", "22-ayar"]),
+      ceyrek: pick(["CEYREKALTIN", "ceyrek-altin", "C"]),
+      yarim: pick(["YARIMALTIN", "yarim-altin", "Y"]),
+      tam: pick(["TAMALTIN", "tam-altin", "T"]),
+      ata: pick(["ATAALTIN", "ata-altin", "ATA"])
+    };
+  }
+
+  async function fetchRates() {
+    setStatus("Kurlar çekiliyor...");
+
+    try {
+      const rLocal = await fetch("./kurlar.json?t=" + Date.now());
+      if (rLocal.ok) {
+        const data = await rLocal.json();
+        if (data && data.rates) {
+          let updated = 0;
+          Object.keys(data.rates).forEach(k => {
+            if (data.rates[k]) { rates[k] = data.rates[k]; updated++; }
+          });
+          if (updated > 0) {
+            syncRateInputs();
+            saveState();
+            renderAll();
+            setStatus("Güncellendi (kurlar.json)");
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+
+    const directUrls = [
+      "https://finans.truncgil.com/v4/today.json",
+      "https://finans.truncgil.com/v3/today.json",
+      "https://api.genelpara.com/json/?list=altin"
+    ];
+
+    for (const url of directUrls) {
+      const candidates = [
+        url,
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
+      ];
+      for (const target of candidates) {
+        try {
+          const res = await fetch(target);
+          if (!res.ok) continue;
+          const json = await res.json();
+          const parsed = extractFromApiJson(json);
+          let updated = 0;
+          Object.keys(parsed).forEach(k => {
+            if (parsed[k]) { rates[k] = parsed[k]; updated++; }
+          });
+          if (updated > 0) {
+            syncRateInputs();
+            saveState();
+            renderAll();
+            setStatus("Güncellendi (Canlı kaynak)");
+            return;
+          }
+        } catch (_) {}
+      }
+    }
+
+    setStatus("Otomatik çekilemedi — elle veya yapıştırarak girin");
+    alert("Kurlar otomatik alınamadı. 'Kopyala-Yapıştır ile Al' butonunu kullanabilir veya fiyatları elle girebilirsiniz.");
+  }
+
+  function togglePasteBox() {
+    document.getElementById("pasteArea").classList.toggle("open");
+  }
+
+  function parsePastedRates() {
+    const text = document.getElementById("pasteInput").value;
+    if (!text.trim()) return;
+    const patterns = {
+      ceyrek: /(çeyrek|ceyrek)[^0-9]{0,25}([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?)/i,
+      yarim: /(yarım|yarim)[^0-9]{0,25}([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?)/i,
+      tam: /(tam\s*alt[ıi]n|\btam\b)[^0-9]{0,25}([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?)/i,
+      ata: /(ata\s*alt[ıi]n|\bata\b|cumhuriyet)[^0-9]{0,25}([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?)/i,
+      gram24: /(gram\s*alt[ıi]n|24\s*ayar|has\s*alt[ıi]n)[^0-9]{0,25}([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?)/i,
+      gram22: /(22\s*ayar|bilezik)[^0-9]{0,25}([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?)/i
+    };
+
+    let count = 0;
+    Object.keys(patterns).forEach(k => {
+      const m = text.match(patterns[k]);
+      if (m && m[2]) {
+        const n = parseNumberTR(m[2]);
+        if (n) { rates[k] = n; count++; }
+      }
+    });
+
+    if (count > 0) {
+      syncRateInputs();
+      saveState();
+      renderAll();
+      setStatus(count + " kur yapıştırmadan alındı");
+      togglePasteBox();
+    } else {
+      alert("Metinden geçerli fiyat bulunamadı. Satırda hem tür adı (örn: Çeyrek) hem fiyat olduğundan emin olun.");
+    }
+  }
+
+  function exportJSON() {
+    const payload = {
+      version: 3,
+      exportedAt: new Date().toISOString(),
+      rates,
+      records
+    };
+    const filename = "altin-takip-yedek-" + new Date().toISOString().split("T")[0] + ".json";
+    triggerDownload(JSON.stringify(payload, null, 2), filename, "application/json");
+    setStatus("JSON yedek indirildi");
+  }
+
+  function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data.records)) records = data.records;
+        if (data.rates && typeof data.rates === "object") rates = { ...DEFAULT_RATES, ...data.rates };
+        syncRateInputs();
+        saveState();
+        renderAll();
+        setStatus("Yedek yüklendi");
+      } catch (err) {
+        alert("Geçersiz JSON dosyası.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
+  loadState();
+</script>
+</body>
+</html>
