@@ -1,0 +1,72 @@
+
+name: APK Derle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Capacitor projesini olustur
+        run: |
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          mkdir -p www
+          cp index.html www/index.html
+          npx cap init "Altın Takip" com.app.altintakip --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Uygulama logosunu (ikon) ekle
+        run: |
+          if [ -f icon.png ]; then
+            echo "icon.png bulundu, Android ikonlarına kopyalanıyor..."
+            for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p android/app/src/main/res/$d
+              cp icon.png android/app/src/main/res/$d/ic_launcher.png
+              cp icon.png android/app/src/main/res/$d/ic_launcher_round.png
+              cp icon.png android/app/src/main/res/$d/ic_launcher_foreground.png
+            done
+          fi
+
+      - name: Izinleri ekle
+        run: |
+          python3 - <<'EOF'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          for i in ['INTERNET']:
+              if i not in s:
+                  s = s.replace('</manifest>',
+                      '    <uses-permission android:name="android.permission.%s" />\n</manifest>' % i)
+          open(p, 'w').write(s)
+          EOF
+
+      - name: APK derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Surume yukle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: surum-${{ github.run_number }}
+          name: Surum ${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
